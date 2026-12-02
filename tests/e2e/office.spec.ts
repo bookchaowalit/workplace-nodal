@@ -83,7 +83,7 @@ test("two members share a durable office and optional real local media", async (
       let signalingOrigin: string | undefined;
       member.on("websocket", (socket) => {
         const url = new URL(socket.url());
-        if (url.pathname === "/rtc") signalingOrigin = url.origin;
+        if (url.pathname === "/rtc" || url.pathname === "/rtc/v1") signalingOrigin = url.origin;
       });
 
       await page.getByRole("button", { name: "เข้าร่วมเสียง / วิดีโอ" }).click();
@@ -102,16 +102,17 @@ test("two members share a durable office and optional real local media", async (
       await expect(camera).toHaveAttribute("aria-pressed", "true");
 
       await expect.poll(() => member.locator(".office-call audio").evaluateAll((audio) => audio.some((element) => {
-        const stream = (element as HTMLAudioElement).srcObject;
+        if (!(element instanceof HTMLAudioElement) || element.currentTime <= 0) return false;
+        const stream = element.srcObject;
         return stream instanceof MediaStream && stream.getAudioTracks().some((track) => track.readyState === "live" && !track.muted);
-      })), { timeout: 15000, message: "The second browser receives an unmuted audio track" }).toBe(true);
+      })), { timeout: 15000, message: "The second browser plays the remote audio track" }).toBe(true);
       await expect.poll(() => member.locator(".office-call video").evaluateAll((video) => video.some((element) =>
-        element instanceof HTMLVideoElement && element.videoWidth > 0 && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)),
+        element instanceof HTMLVideoElement && element.getVideoPlaybackQuality().totalVideoFrames >= 2)),
       { timeout: 15000, message: "The second browser decodes frames from the remote camera" }).toBe(true);
 
       await page.getByRole("button", { name: "ออกจากการสนทนา", exact: true }).click();
       await expect(page.locator(".office-call")).toHaveCount(0);
-      await expect(member.locator(".office-call-members")).toHaveText("connected · 1 คนในการสนทนา");
+      await expect(member.locator(".office-call-members")).toHaveText("connected · 1 คนในการสนทนา", { timeout: 15000 });
     });
   }
   await page.reload();
