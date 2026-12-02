@@ -186,15 +186,17 @@ can now reach approved_for_sync with an audit event; verification remains pendin
 ## Verification
 
 ```bash
+pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
-pnpm exec playwright install chromium
+pnpm exec playwright install --only-shell chromium
 pnpm test:e2e
 NODAL_TEST_MEDIA=1 pnpm test:e2e
 NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=1 pnpm test:e2e
 ```
 
+CI runs the Chromium office scenario with an isolated PGlite database.
 E2E media tests require Docker and available media ports. The HTTPS variant
 starts the local TLS proxy, accepts the generated certificate only inside the
 test browser, and verifies WSS signaling. They generate random

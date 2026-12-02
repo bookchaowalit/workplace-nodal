@@ -23,7 +23,7 @@ function isMember(value: unknown): value is OfficeMember {
 }
 function isSessionPayload(value: unknown): value is SessionPayload {
   if (!isRecord(value) || typeof value.configured !== "boolean" || typeof value.initialized !== "boolean" ||
-    (!Object.hasOwn(value, "bootstrapAvailable") || typeof value.bootstrapAvailable === "boolean")) return false;
+    (Object.hasOwn(value, "bootstrapAvailable") && typeof value.bootstrapAvailable !== "boolean")) return false;
   return !value.configured || (Object.hasOwn(value, "member") && (value.member === null || isMember(value.member)));
 }
 function isOfficeSnapshot(value: unknown): value is OfficeSnapshot {
@@ -84,12 +84,20 @@ const errors: Record<string, string> = {
   media_not_configured: "ยังไม่ได้ตั้งค่า media server", unauthorized: "Session หมดอายุ กรุณาเข้าสู่ระบบใหม่",
   rate_limited: "ส่งคำขอถี่เกินไป กรุณารอสักครู่", join_room_first: "รอการเข้าห้องสำเร็จแล้วลองอีกครั้ง",
 };
-function Symbol({ kind }: { kind: "room" | "people" | "call" }) {
+function OfficeIcon({ kind }: { kind: "room" | "people" | "call" }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
     {kind === "room" ? <><path d="M4 21V4h16v17M2 21h20M14 4v17" /><circle cx="11" cy="12" r=".6" /></> :
       kind === "people" ? <><circle cx="9" cy="7" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3" /></> :
         <><rect x="3" y="6" width="12" height="12" rx="3" /><path d="m15 10 6-4v12l-6-4" /></>}
   </svg>;
+}
+
+const mapOffsets: Record<string, [number, number]> = {
+  ArrowUp: [0, -5], ArrowDown: [0, 5], ArrowLeft: [-5, 0], ArrowRight: [5, 0],
+};
+
+function clampPosition(value: number) {
+  return Math.max(5, Math.min(95, value));
 }
 
 export function OfficeShell() {
@@ -161,7 +169,7 @@ export function OfficeShell() {
   }
   const notice = error ? <p className="office-error" role="alert">{errors[error] ?? "ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง"}</p> : null;
   if (!session) return <main className="office-entry"><h1>NODAL Shared Office</h1>{notice ?? <p>กำลังเปิดพื้นที่ทำงาน...</p>}
-    {error ? <button onClick={refreshSession}>ลองอีกครั้ง</button> : null}</main>;
+    {error ? <button type="button" onClick={refreshSession}>ลองอีกครั้ง</button> : null}</main>;
   if (!session.configured) return <main className="office-entry"><h1>เปิดพื้นที่ร่วมกัน</h1><p>เริ่มโหมดบันทึกข้อมูลบนเครื่องเพื่อสร้างทีมและทดลองร่วมกันหลาย browser</p>
     <pre>pnpm office:dev</pre><p>จากนั้นเปิด /office · fixture เดิมยังดูได้ที่หน้าแรก</p><a href="/">กลับ Engineering demo</a></main>;
   if (!session.member && !session.initialized && session.bootstrapAvailable === false) return <main className="office-entry"><h1>ต้องสร้าง owner จากเครื่อง host</h1>
@@ -182,12 +190,12 @@ export function OfficeShell() {
       });
     }}>
       {(register || !session.initialized) ? <label>ชื่อที่แสดง<input name="name" required maxLength={60} autoComplete="name" /></label> : null}
-      <label>ชื่อผู้ใช้<input name="username" required pattern="[a-zA-Z0-9_-]{3,40}" autoComplete="username" placeholder="ใช้ a-z, 0-9, _ หรือ -" /></label>
+      <label>ชื่อผู้ใช้<input name="username" required pattern={"[a-zA-Z0-9_\\-]{3,40}"} autoComplete="username" placeholder="ใช้ a-z, 0-9, _ หรือ -" /></label>
       <label>รหัสผ่าน<input name="password" type="password" required minLength={12} maxLength={128} autoComplete={register || !session.initialized ? "new-password" : "current-password"} /></label>
       {register && session.initialized ? <label>รหัสเชิญ<input name="invite" required autoComplete="off" /></label> : null}
-      <button className="office-primary" disabled={busy}>{busy ? "กำลังดำเนินการ..." : !session.initialized ? "สร้างบัญชีเจ้าของทีม" : register ? "เข้าร่วมทีม" : "เข้าสู่ระบบ"}</button>
-    </form>{notice}{session.initialized ? <button onClick={() => { setRegister(!register); setError(""); }}>{register ? "มีบัญชีแล้ว" : "มีรหัสเชิญเข้าทีม"}</button> : <p>บัญชีแรกเป็นเจ้าของทีมและสามารถสร้างรหัสเชิญได้</p>}</main>;
-  if (!state) return <main className="office-entry"><h1>กำลังเข้าห้อง...</h1>{notice}<button onClick={refreshSession}>ลองอีกครั้ง</button></main>;
+      <button className="office-primary" type="submit" disabled={busy}>{busy ? "กำลังดำเนินการ..." : !session.initialized ? "สร้างบัญชีเจ้าของทีม" : register ? "เข้าร่วมทีม" : "เข้าสู่ระบบ"}</button>
+    </form>{notice}{session.initialized ? <button type="button" onClick={() => { setRegister(!register); setError(""); }}>{register ? "มีบัญชีแล้ว" : "มีรหัสเชิญเข้าทีม"}</button> : <p>บัญชีแรกเป็นเจ้าของทีมและสามารถสร้างรหัสเชิญได้</p>}</main>;
+  if (!state) return <main className="office-entry"><h1>กำลังเข้าห้อง...</h1>{notice}<button type="button" onClick={refreshSession}>ลองอีกครั้ง</button></main>;
   const room = state.rooms.find((r) => r.id === place.roomId);
   const people = [...state.people.filter((person) => person.roomId === place.roomId && person.id !== state.me.id),
     { id: state.me.id, name: state.me.name, ...place }];
@@ -195,42 +203,50 @@ export function OfficeShell() {
   return <main className="office">
     <header className="office-header"><div><a href="/">NODAL</a><h1>Shared Office</h1></div>
       <span className={connected ? "office-online" : "office-offline"}>{connected ? "เชื่อมต่อ · อัปเดตทุก 2 วินาที" : "การเชื่อมต่อขาดหาย"}</span>
-      <span>{state.me.name}</span><button disabled={busy} onClick={() => void action(async () => {
+      <span>{state.me.name}</span><button type="button" disabled={busy} onClick={() => void action(async () => {
         setCall(null); await api("logout", {}); setState(null); await refreshSession();
       })}>ออกจากระบบ</button></header>
-    <div className="office-layout"><aside className="office-sidebar"><h2><Symbol kind="room" />ห้องของทีม</h2>
-      <nav aria-label="ห้องร่วมกัน">{state.rooms.map((r) => <button key={r.id} aria-current={r.id === place.roomId ? "page" : undefined}
+    <div className="office-layout"><aside className="office-sidebar"><h2><OfficeIcon kind="room" />ห้องของทีม</h2>
+      <nav aria-label="ห้องร่วมกัน">{state.rooms.map((r) => <button key={r.id} type="button" aria-current={r.id === place.roomId ? "page" : undefined}
         onClick={() => move({ ...point.current, roomId: r.id, x: 50, y: 50 })}>
         <span>{r.name}</span><small>{state.people.filter((p) => p.roomId === r.id).length} คน</small></button>)}</nav>
       <label>สถานะของคุณ<select value={place.status} onChange={(e) => move({ ...point.current, status: e.target.value as Location["status"] })}>
         <option value="available">พร้อมคุย</option><option value="focus">กำลังโฟกัส</option><option value="away">ไม่อยู่</option>
       </select></label>
-      {state.me.role === "owner" ? <><button disabled={busy} onClick={() => void action(async () => setInvite((await api<InvitePayload>("invite", {}, isInvitePayload)).invite))}>
-        <Symbol kind="people" />สร้างรหัสเชิญ</button>{invite ? <div className="office-invite"><label>ใช้ได้ครั้งเดียว ภายใน 24 ชม.<textarea readOnly value={invite} /></label>
-          <button onClick={() => void navigator.clipboard.writeText(invite).catch(() => setError("copy_failed"))}>คัดลอกรหัส</button><button onClick={() => setInvite("")}>ซ่อนรหัส</button></div> : null}</> : null}
+      {state.me.role === "owner" ? <><button type="button" disabled={busy} onClick={() => void action(async () => setInvite((await api<InvitePayload>("invite", {}, isInvitePayload)).invite))}>
+        <OfficeIcon kind="people" />สร้างรหัสเชิญ</button>{invite ? <div className="office-invite"><label>ใช้ได้ครั้งเดียว ภายใน 24 ชม.<textarea readOnly value={invite} /></label>
+          <button type="button" onClick={() => void navigator.clipboard.writeText(invite).catch(() => setError("copy_failed"))}>คัดลอกรหัส</button><button type="button" onClick={() => setInvite("")}>ซ่อนรหัส</button></div> : null}</> : null}
       <a href="/engineering">เปิด Engineering signals</a><p>{state.storage === "local-postgres" ? "บันทึกบนเครื่องนี้" : "บันทึกใน Postgres"} · GitHub/Linear write ปิดอยู่</p>
     </aside>
-    <section className="office-main"><div className="office-room-heading"><div><h2>{room?.name}</h2><p>คลิกพื้นห้องหรือใช้ปุ่มลูกศรเพื่อย้ายตำแหน่ง · กดเข้าร่วมเพื่อเริ่มสนทนา</p></div><span>{people.length} คนในห้อง</span></div>
+    <section className="office-main"><div className="office-room-heading"><div><h2>{room?.name}</h2><p id="office-map-instructions">คลิกพื้นห้องหรือใช้ปุ่มลูกศรเพื่อย้ายตำแหน่ง · กดเข้าร่วมเพื่อเริ่มสนทนา</p></div><span>{people.length} คนในห้อง</span></div>
       {notice}
-      <div className="office-map" role="group" aria-label="แผนผังห้อง ใช้ปุ่มลูกศรเพื่อย้ายตำแหน่ง" tabIndex={0}
-        onClick={(event) => { const box = event.currentTarget.getBoundingClientRect(); move({ ...point.current,
-          x: Math.max(5, Math.min(95, Math.round((event.clientX - box.left) / box.width * 100))),
-          y: Math.max(5, Math.min(95, Math.round((event.clientY - box.top) / box.height * 100))) }); }}
-        onKeyDown={(event) => {
-          const offsets: Record<string, [number, number]> = { ArrowUp: [0, -5], ArrowDown: [0, 5], ArrowLeft: [-5, 0], ArrowRight: [5, 0] };
-          const delta = offsets[event.key]; if (!delta) return; event.preventDefault();
-          move({ ...point.current, x: Math.max(5, Math.min(95, point.current.x + delta[0])), y: Math.max(5, Math.min(95, point.current.y + delta[1])) });
-        }}>
+      <div className="office-map">
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: The two-dimensional map needs one focus stop for its arrow-key controls. */}
+        <div className="office-map-controls" role="application" aria-label="แผนผังห้อง" aria-describedby="office-map-instructions office-map-position" tabIndex={0}
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            move({ ...point.current,
+              x: clampPosition(Math.round((event.clientX - box.left) / box.width * 100)),
+              y: clampPosition(Math.round((event.clientY - box.top) / box.height * 100)),
+            });
+          }}
+          onKeyDown={(event) => {
+            const delta = mapOffsets[event.key];
+            if (!delta || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            move({ ...point.current, x: clampPosition(point.current.x + delta[0]), y: clampPosition(point.current.y + delta[1]) });
+          }} />
         <div className="office-table" aria-hidden="true">NODAL / {room?.name}</div>
         {people.map((person) => <div key={person.id} className={`office-person ${person.id === state.me.id ? "is-self" : ""}`}
           style={{ left: `${person.id === state.me.id ? place.x : person.x}%`, top: `${person.id === state.me.id ? place.y : person.y}%` }}>
           <span>{person.name.slice(0, 2).toUpperCase()}</span><strong>{person.name}</strong><small>{person.status === "focus" ? "กำลังโฟกัส" : person.status === "away" ? "ไม่อยู่" : "พร้อมคุย"}</small>
         </div>)}
       </div>
-      <section className="office-conversation"><h2><Symbol kind="call" />สนทนาในห้อง</h2>
+      <p id="office-map-position" className="sr-only" role="status">ตำแหน่งของคุณ {place.x}%, {place.y}%</p>
+      <section className="office-conversation"><h2><OfficeIcon kind="call" />สนทนาในห้อง</h2>
         {call ? <OfficeCall key={call.roomId} token={call.token} url={call.url} proximity={proximity} onLeave={() => setCall(null)} /> :
           <><p>{state.mediaConfigured && !secureContext ? "media server พร้อม แต่ browser ต้องเปิดหน้านี้ผ่าน HTTPS ก่อนจึงจะใช้ไมค์หรือกล้องได้" : state.mediaConfigured ? "เข้าแบบปิดไมค์และกล้องก่อน แล้วเลือกเปิดหรือแชร์หน้าจอได้" : "ยังไม่ได้ตั้งค่า LiveKit · ตอนนี้ใช้ห้อง ตำแหน่ง และแชตได้"}</p>
-            <button className="office-primary" disabled={!state.mediaConfigured || !secureContext || busy || !connected} onClick={() => void action(async () => {
+            <button className="office-primary" type="button" disabled={!state.mediaConfigured || !secureContext || busy || !connected} onClick={() => void action(async () => {
               await sendPresence(point.current);
               const result = await api<MediaPayload>("media", { roomId: place.roomId }, isMediaPayload);
               setCall({ ...result, roomId: place.roomId });
@@ -248,6 +264,6 @@ export function OfficeShell() {
         pendingMessage.current = pending;
         void action(async () => { await api("message", { roomId: pending.roomId, body, requestId: pending.requestId }); pendingMessage.current = null; form.reset(); });
       }}><label className="sr-only" htmlFor="office-message">ข้อความ</label><textarea id="office-message" name="body" required maxLength={2000} placeholder="พิมพ์ข้อความถึงคนในห้อง..." />
-        <button disabled={busy || !connected}>ส่งข้อความ</button></form></aside></div>
+        <button type="submit" disabled={busy || !connected}>ส่งข้อความ</button></form></aside></div>
   </main>;
 }

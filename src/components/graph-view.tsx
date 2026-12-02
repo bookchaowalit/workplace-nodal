@@ -36,8 +36,9 @@ export function GraphView({ room }: { room: EngineeringRoom }) {
         <span className="quiet-label">{room.edges.length} typed edges</span>
       </div>
 
-      <div className="graph-canvas" role="img" aria-label="Engineering room organization graph">
-        <svg viewBox={`0 0 1080 ${height}`} preserveAspectRatio="xMidYMid meet">
+      <div className="graph-canvas">
+        <svg viewBox={`0 0 1080 ${height}`} preserveAspectRatio="xMidYMid meet" role="img">
+          <title>Engineering room organization graph</title>
           <defs>
             <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
               <path d="M0,0 L8,4 L0,8 z" fill="#6f8294" />
