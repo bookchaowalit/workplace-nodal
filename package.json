@@ -27,6 +27,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:media": "NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=0 pnpm test:e2e && NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=1 pnpm test:e2e",
     "test:watch": "vitest",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },

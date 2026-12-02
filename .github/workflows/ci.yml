@@ -7,6 +7,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      test_media:
+        description: Run LiveKit browser tests over HTTP and HTTPS
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +28,10 @@ jobs:
       node-version: "22" # package.json engines: node >=20.9
       pnpm-version: "10.34.7" # package.json has no packageManager field; lockfile v9
       lint-command: pnpm lint
-      test-command: pnpm test && pnpm exec playwright install --with-deps --only-shell chromium && pnpm test:e2e
+      test-command: >-
+        pnpm test &&
+        pnpm exec playwright install --with-deps --only-shell chromium &&
+        pnpm test:e2e${{ inputs.test_media && ' && pnpm test:e2e:media' || '' }}
       build-command: pnpm build
 
   security:

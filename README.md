@@ -192,18 +192,18 @@ pnpm test
 pnpm build
 pnpm exec playwright install --only-shell chromium
 pnpm test:e2e
-NODAL_TEST_MEDIA=1 pnpm test:e2e
-NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=1 pnpm test:e2e
+pnpm test:e2e:media
 ```
 
 CI runs the Chromium office scenario with an isolated PGlite database.
-E2E media tests require Docker and available media ports. The HTTPS variant
-starts the local TLS proxy, accepts the generated certificate only inside the
-test browser, and verifies WSS signaling. They generate random
-test credentials in memory, use an isolated ignored database, and run two
-browser contexts with fake camera/mic devices. Traces are disabled to avoid
-capturing sessions/passwords. Optional PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-selects an existing Chrome executable.
+Select `test_media` when dispatching the CI workflow to also exercise the two
+LiveKit variants on a runner with Docker. The HTTPS variant starts the local
+TLS proxy and accepts the generated certificate inside the test browser. Both
+variants check the signaling URL and that the second browser receives audio
+and decodes camera frames. They use random test credentials, isolated ignored
+databases, and fake camera/mic devices. Traces are disabled to avoid capturing
+sessions/passwords. The optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` selects
+an existing Chrome executable.
 
 ## Remaining gaps
 
