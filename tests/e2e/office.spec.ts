@@ -124,7 +124,7 @@ test("two members share a durable office and optional real local media", async (
       await member.setViewportSize({ width: 375, height: 844 });
       await expect.poll(() => member.locator(".lk-control-bar").evaluate((toolbar) => ({
         pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
-        toolbarOverflow: toolbar.scrollWidth > toolbar.clientWidth,
+        toolbarOverflow: toolbar.scrollWidth > toolbar.clientWidth || toolbar.scrollHeight > toolbar.clientHeight,
       })), { message: "Call controls fit a mobile viewport" }).toEqual({ pageOverflow: false, toolbarOverflow: false });
       if (desktopViewport) await member.setViewportSize(desktopViewport);
 
