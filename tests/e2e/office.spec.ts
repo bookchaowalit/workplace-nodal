@@ -91,6 +91,7 @@ test("two members share a durable office and optional real local media", async (
       await expect(page.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
       await expect(member.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
       expect(signalingOrigin).toBe(ignoreHTTPSErrors ? "wss://127.0.0.1:3413" : "ws://127.0.0.1:7880");
+      await expect(member.locator(".lk-grid-layout")).toHaveAttribute("data-lk-pagination", "false");
 
       const microphone = page.locator('button[data-lk-source="microphone"]');
       const camera = page.locator('button[data-lk-source="camera"]');
@@ -108,7 +109,7 @@ test("two members share a durable office and optional real local media", async (
       })), { timeout: 15000, message: "The second browser plays the remote audio track" }).toBe(true);
       const remoteCamera = member.locator('video[data-lk-local-participant="false"][data-lk-source="camera"]');
       await member.bringToFront();
-      await remoteCamera.scrollIntoViewIfNeeded();
+      await remoteCamera.scrollIntoViewIfNeeded({ timeout: 12000 });
       await expect(remoteCamera).toBeInViewport();
       await expect.poll(() => remoteCamera.evaluate((video: HTMLVideoElement) => ({
         multipleFrames: video.getVideoPlaybackQuality().totalVideoFrames >= 2,
@@ -119,7 +120,13 @@ test("two members share a durable office and optional real local media", async (
       })), { timeout: 15000, message: "The second browser decodes frames from the visible remote camera" })
         .toMatchObject({ multipleFrames: true });
 
-      await page.getByRole("button", { name: "ออกจากการสนทนา", exact: true }).click();
+      const leave = page.getByRole("button", { name: "ออกจากการสนทนา", exact: true });
+      const callLayout = await page.locator(".office-call").evaluate((call) => ({
+        toolbarBottom: call.querySelector(".lk-control-bar")?.getBoundingClientRect().bottom ?? Infinity,
+        actionsTop: call.querySelector(".office-call-actions")?.getBoundingClientRect().top ?? -Infinity,
+      }));
+      expect(callLayout.toolbarBottom, "The call toolbar must leave room for the office call actions").toBeLessThanOrEqual(callLayout.actionsTop);
+      await leave.click({ timeout: 10000 });
       await expect(page.locator(".office-call")).toHaveCount(0);
       await expect(member.locator(".office-call-members")).toHaveText("connected · 1 คนในการสนทนา", { timeout: 15000 });
     });

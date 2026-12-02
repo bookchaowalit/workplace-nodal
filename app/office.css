@@ -42,7 +42,11 @@
 .office-conversation p { margin-block: 12px; color: var(--ink-soft); }
 .office-call { margin-top: 20px; min-width: 0; }
 .office-call-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.office-call [data-lk-theme] { min-height: 400px; max-height: 700px; }
+.office-call > [data-lk-theme] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: clamp(400px, 60vh, 700px);
+}
 .office-chat { padding: 28px 20px; border-left: 1px solid var(--office-line); min-width: 0; }
 .office-chat > p { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
 .office-messages { height: 480px; overflow-y: auto; margin: 20px 0; }
