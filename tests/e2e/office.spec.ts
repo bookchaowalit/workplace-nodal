@@ -120,6 +120,14 @@ test("two members share a durable office and optional real local media", async (
       })), { timeout: 15000, message: "The second browser decodes frames from the visible remote camera" })
         .toMatchObject({ multipleFrames: true });
 
+      const desktopViewport = member.viewportSize();
+      await member.setViewportSize({ width: 375, height: 844 });
+      await expect.poll(() => member.locator(".lk-control-bar").evaluate((toolbar) => ({
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        toolbarOverflow: toolbar.scrollWidth > toolbar.clientWidth,
+      })), { message: "Call controls fit a mobile viewport" }).toEqual({ pageOverflow: false, toolbarOverflow: false });
+      if (desktopViewport) await member.setViewportSize(desktopViewport);
+
       const leave = page.getByRole("button", { name: "ออกจากการสนทนา", exact: true });
       const callLayout = await page.locator(".office-call").evaluate((call) => ({
         toolbarBottom: call.querySelector(".lk-control-bar")?.getBoundingClientRect().bottom ?? Infinity,
