@@ -106,9 +106,18 @@ test("two members share a durable office and optional real local media", async (
         const stream = element.srcObject;
         return stream instanceof MediaStream && stream.getAudioTracks().some((track) => track.readyState === "live" && !track.muted);
       })), { timeout: 15000, message: "The second browser plays the remote audio track" }).toBe(true);
-      await expect.poll(() => member.locator(".office-call video").evaluateAll((video) => video.some((element) =>
-        element instanceof HTMLVideoElement && element.getVideoPlaybackQuality().totalVideoFrames >= 2)),
-      { timeout: 15000, message: "The second browser decodes frames from the remote camera" }).toBe(true);
+      const remoteCamera = member.locator('video[data-lk-local-participant="false"][data-lk-source="camera"]');
+      await member.bringToFront();
+      await remoteCamera.scrollIntoViewIfNeeded();
+      await expect(remoteCamera).toBeInViewport();
+      await expect.poll(() => remoteCamera.evaluate((video: HTMLVideoElement) => ({
+        multipleFrames: video.getVideoPlaybackQuality().totalVideoFrames >= 2,
+        readyState: video.readyState,
+        paused: video.paused,
+        width: video.videoWidth,
+        visibility: document.visibilityState,
+      })), { timeout: 15000, message: "The second browser decodes frames from the visible remote camera" })
+        .toMatchObject({ multipleFrames: true });
 
       await page.getByRole("button", { name: "ออกจากการสนทนา", exact: true }).click();
       await expect(page.locator(".office-call")).toHaveCount(0);
