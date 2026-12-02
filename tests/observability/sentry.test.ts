@@ -82,7 +82,7 @@ describe("scrubEvent (allowlist)", () => {
     expect(scrubbed.exception?.values?.[0]?.value).toHaveLength(300);
   });
 
-  const valueOf = (event: ReportableEvent, index = 0) => event.exception?.values?.[index]?.value;
+  const exceptionValue = (event: ReportableEvent, index = 0) => event.exception?.values?.[index]?.value;
 
   it("redacts free-text database messages, which quote user values", () => {
     for (const value of [
@@ -90,17 +90,17 @@ describe("scrubEvent (allowlist)", () => {
       'invalid input syntax for type uuid: "alice"',
       "connect ECONNREFUSED 10.0.0.5:5432",
       "database unavailable",
-    ]) expect(valueOf(scrubEvent({ exception: { values: [{ type: "DatabaseError", value }] } }))).toBe("[redacted]");
+    ]) expect(exceptionValue(scrubEvent({ exception: { values: [{ type: "DatabaseError", value }] } }))).toBe("[redacted]");
   });
 
   it("keeps the app's own static error codes", () => {
     for (const value of ["office_not_configured", "workspace_not_initialized", "tenant_mismatch", "network_timeout"])
-      expect(valueOf(scrubEvent({ exception: { values: [{ type: "Error", value }] } }))).toBe(value);
+      expect(exceptionValue(scrubEvent({ exception: { values: [{ type: "Error", value }] } }))).toBe(value);
   });
 
   it("strips quoted literals from Drizzle query text", () => {
     const value = `Failed query: select "id" from "office_members" where "username" = 'alice' and "note" = 'it''s me'\nparams: alice`;
-    expect(valueOf(scrubEvent({ exception: { values: [{ type: "Error", value }] } })))
+    expect(exceptionValue(scrubEvent({ exception: { values: [{ type: "Error", value }] } })))
       .toBe(`Failed query: select "id" from "office_members" where "username" = '?' and "note" = '?'`);
   });
 
@@ -110,8 +110,8 @@ describe("scrubEvent (allowlist)", () => {
       { type: "Error", value: "Failed query: select 1\nparams: " },
     ] } });
     expect(scrubbed.exception?.values?.[0]).toMatchObject({ type: "DatabaseError" });
-    expect(valueOf(scrubbed, 0)).toBeUndefined();
-    expect(valueOf(scrubbed, 1)).toBe("Failed query: select 1");
+    expect(exceptionValue(scrubbed, 0)).toBeUndefined();
+    expect(exceptionValue(scrubbed, 1)).toBe("Failed query: select 1");
   });
 
   it("adds the Postgres SQLSTATE code from the original error chain, and nothing else from it", () => {
