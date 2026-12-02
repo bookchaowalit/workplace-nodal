@@ -79,16 +79,40 @@ test("two members share a durable office and optional real local media", async (
   await expect(page.getByText("เชื่อมต่อ · อัปเดตทุก 2 วินาที", { exact: true })).toBeVisible({ timeout: 15000 });
 
   if (process.env.NODAL_TEST_MEDIA === "1") {
-    await page.getByRole("button", { name: "เข้าร่วมเสียง / วิดีโอ" }).click();
-    await member.getByRole("button", { name: "เข้าร่วมเสียง / วิดีโอ" }).click();
-    await expect(page.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
-    await expect(member.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
-    await page.locator('button[data-lk-source="microphone"]').click();
-    await expect(page.locator('button[data-lk-source="microphone"]')).toHaveAttribute("aria-pressed", "true");
-    await page.locator('button[data-lk-source="camera"]').click();
-    await expect(page.locator('button[data-lk-source="camera"]')).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "ออกจากการสนทนา", exact: true }).click();
-    await expect(page.locator(".office-call")).toHaveCount(0);
+    await test.step(`LiveKit over ${ignoreHTTPSErrors ? "WSS" : "WS"} sends audio and video to a second browser`, async () => {
+      let signalingOrigin: string | undefined;
+      member.on("websocket", (socket) => {
+        const url = new URL(socket.url());
+        if (url.pathname === "/rtc") signalingOrigin = url.origin;
+      });
+
+      await page.getByRole("button", { name: "เข้าร่วมเสียง / วิดีโอ" }).click();
+      await member.getByRole("button", { name: "เข้าร่วมเสียง / วิดีโอ" }).click();
+      await expect(page.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
+      await expect(member.locator(".office-call-members")).toHaveText("connected · 2 คนในการสนทนา", { timeout: 30000 });
+      expect(signalingOrigin).toBe(ignoreHTTPSErrors ? "wss://127.0.0.1:3413" : "ws://127.0.0.1:7880");
+
+      const microphone = page.locator('button[data-lk-source="microphone"]');
+      const camera = page.locator('button[data-lk-source="camera"]');
+      await expect(microphone).toHaveAttribute("aria-pressed", "false");
+      await expect(camera).toHaveAttribute("aria-pressed", "false");
+      await microphone.click();
+      await camera.click();
+      await expect(microphone).toHaveAttribute("aria-pressed", "true");
+      await expect(camera).toHaveAttribute("aria-pressed", "true");
+
+      await expect.poll(() => member.locator(".office-call audio").evaluateAll((audio) => audio.some((element) => {
+        const stream = (element as HTMLAudioElement).srcObject;
+        return stream instanceof MediaStream && stream.getAudioTracks().some((track) => track.readyState === "live" && !track.muted);
+      })), { timeout: 15000, message: "The second browser receives an unmuted audio track" }).toBe(true);
+      await expect.poll(() => member.locator(".office-call video").evaluateAll((video) => video.some((element) =>
+        element instanceof HTMLVideoElement && element.videoWidth > 0 && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)),
+      { timeout: 15000, message: "The second browser decodes frames from the remote camera" }).toBe(true);
+
+      await page.getByRole("button", { name: "ออกจากการสนทนา", exact: true }).click();
+      await expect(page.locator(".office-call")).toHaveCount(0);
+      await expect(member.locator(".office-call-members")).toHaveText("connected · 1 คนในการสนทนา");
+    });
   }
   await page.reload();
   await expect(page.getByRole("heading", { name: "Shared Office" })).toBeVisible();
