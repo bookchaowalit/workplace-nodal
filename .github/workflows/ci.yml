@@ -19,7 +19,7 @@ jobs:
   nodal:
     # Vitest unit suites (persistence runs on in-process PGlite, no server needed).
     # Playwright e2e (`pnpm test:e2e`) needs a running app and LiveKit media, so it stays local.
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-node.yml@c37ef9d113eefb3ed45429717cb7ca201192c3fc # v1.0.1
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-node.yml@3c5e72882cb0f65269df2903d38c891004f2cdd9 # v1.6.11
     with:
       node-version: "22" # package.json engines: node >=20.9
       pnpm-version: "10.34.7" # package.json has no packageManager field; lockfile v9
@@ -27,4 +27,4 @@ jobs:
       build-command: pnpm build
 
   security:
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/security.yml@493a7f5c322219e61245cf17f1fa34de2c35a22b # v1.6.6
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/security.yml@3c5e72882cb0f65269df2903d38c891004f2cdd9 # v1.6.11
