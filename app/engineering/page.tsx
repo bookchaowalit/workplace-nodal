@@ -6,8 +6,8 @@ export default async function EngineeringPage() {
     const { repository, canApprove, authenticated } = await engineeringContext();
     const room = await repository.room();
     if (authenticated) room.approvalAvailable = Boolean(canApprove);
-    return <><div style={{ padding: 12 }}><a href="/office">กลับ Shared Office</a></div><RoomShell initialRoom={room} /></>;
+    return <><div style={{ padding: 12 }}><a className="inline-action" href="/office">กลับ Shared Office</a></div><RoomShell initialRoom={room} /></>;
   } catch {
-    return <main className="workspace-unavailable"><h1>เข้าสู่ระบบเพื่อเปิด Engineering signals</h1><a href="/office">เปิด Shared Office</a></main>;
+    return <main id="main" className="workspace-unavailable"><h1>เข้าสู่ระบบเพื่อเปิด Engineering signals</h1><a className="inline-action" href="/office">เปิด Shared Office</a></main>;
   }
 }
