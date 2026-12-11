@@ -26,6 +26,6 @@ export function OfficeCall({ token, url, onLeave, proximity }: { token: string; 
     <LiveKitRoom token={token} serverUrl={url} connect audio={false} video={false}
       onDisconnected={onLeave} onError={() => setError(true)} data-lk-theme="default">
       <CallStatus /><ProximityAudio volumes={proximity} enabled={proximityEnabled} /><VideoConference />
-    </LiveKitRoom><div className="office-call-actions"><button onClick={() => setProximityEnabled((value) => !value)}>
-      เสียงตามระยะ: {proximityEnabled ? "เปิด" : "ปิด"}</button><button onClick={onLeave}>ออกจากการสนทนา</button></div></div>;
+    </LiveKitRoom><div className="office-call-actions"><button type="button" onClick={() => setProximityEnabled((value) => !value)}>
+      เสียงตามระยะ: {proximityEnabled ? "เปิด" : "ปิด"}</button><button type="button" onClick={onLeave}>ออกจากการสนทนา</button></div></div>;
 }

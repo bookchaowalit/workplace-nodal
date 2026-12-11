@@ -23,11 +23,13 @@
     "dev": "next dev -p 3400",
     "build": "next build",
     "start": "next start -p 3400",
+    "lint": "biome lint --config-path=./biome.json .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:media": "NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=0 pnpm test:e2e && NODAL_TEST_MEDIA=1 NODAL_TEST_HTTPS=1 pnpm test:e2e",
     "test:watch": "vitest",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.8",
@@ -45,6 +47,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.23.1",
