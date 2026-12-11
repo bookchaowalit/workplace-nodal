@@ -168,14 +168,14 @@ export function OfficeShell() {
     finally { setBusy(false); }
   }
   const notice = error ? <p className="office-error" role="alert">{errors[error] ?? "ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง"}</p> : null;
-  if (!session) return <main className="office-entry"><h1>NODAL Shared Office</h1>{notice ?? <p>กำลังเปิดพื้นที่ทำงาน...</p>}
+  if (!session) return <main id="main" className="office-entry"><h1>NODAL Shared Office</h1>{notice ?? <p>กำลังเปิดพื้นที่ทำงาน...</p>}
     {error ? <button type="button" onClick={refreshSession}>ลองอีกครั้ง</button> : null}</main>;
-  if (!session.configured) return <main className="office-entry"><h1>เปิดพื้นที่ร่วมกัน</h1><p>เริ่มโหมดบันทึกข้อมูลบนเครื่องเพื่อสร้างทีมและทดลองร่วมกันหลาย browser</p>
+  if (!session.configured) return <main id="main" className="office-entry"><h1>เปิดพื้นที่ร่วมกัน</h1><p>เริ่มโหมดบันทึกข้อมูลบนเครื่องเพื่อสร้างทีมและทดลองร่วมกันหลาย browser</p>
     <pre>pnpm office:dev</pre><p>จากนั้นเปิด /office · fixture เดิมยังดูได้ที่หน้าแรก</p><a href="/">กลับ Engineering demo</a></main>;
-  if (!session.member && !session.initialized && session.bootstrapAvailable === false) return <main className="office-entry"><h1>ต้องสร้าง owner จากเครื่อง host</h1>
+  if (!session.member && !session.initialized && session.bootstrapAvailable === false) return <main id="main" className="office-entry"><h1>ต้องสร้าง owner จากเครื่อง host</h1>
     <p>พื้นที่นี้เปิดด้วยโหมด LAN หรือ hosted mode ซึ่งปิด first-owner bootstrap ไว้</p><pre>pnpm office:dev</pre>
     <p>สร้างบัญชีแรกจากเครื่อง host ก่อน แล้วค่อยเปิด LAN URL ให้ทีมเข้าร่วมด้วย invite</p></main>;
-  if (!session.member) return <main className="office-entry"><a href="/">NODAL</a><h1>{!session.initialized ? "สร้างพื้นที่ทำงานของทีม" : register ? "เข้าร่วมทีม" : "กลับเข้าสู่พื้นที่ทำงาน"}</h1>
+  if (!session.member) return <main id="main" className="office-entry"><a href="/">NODAL</a><h1>{!session.initialized ? "สร้างพื้นที่ทำงานของทีม" : register ? "เข้าร่วมทีม" : "กลับเข้าสู่พื้นที่ทำงาน"}</h1>
     <p>ห้องเดียวกัน คนละ browser · ข้อมูลบันทึกถาวร · ไมค์และกล้องเริ่มต้นปิด</p>
     <form onSubmit={(event) => {
       event.preventDefault();
@@ -195,12 +195,12 @@ export function OfficeShell() {
       {register && session.initialized ? <label>รหัสเชิญ<input name="invite" required autoComplete="off" /></label> : null}
       <button className="office-primary" type="submit" disabled={busy}>{busy ? "กำลังดำเนินการ..." : !session.initialized ? "สร้างบัญชีเจ้าของทีม" : register ? "เข้าร่วมทีม" : "เข้าสู่ระบบ"}</button>
     </form>{notice}{session.initialized ? <button type="button" onClick={() => { setRegister(!register); setError(""); }}>{register ? "มีบัญชีแล้ว" : "มีรหัสเชิญเข้าทีม"}</button> : <p>บัญชีแรกเป็นเจ้าของทีมและสามารถสร้างรหัสเชิญได้</p>}</main>;
-  if (!state) return <main className="office-entry"><h1>กำลังเข้าห้อง...</h1>{notice}<button type="button" onClick={refreshSession}>ลองอีกครั้ง</button></main>;
+  if (!state) return <main id="main" className="office-entry"><h1>กำลังเข้าห้อง...</h1>{notice}<button type="button" onClick={refreshSession}>ลองอีกครั้ง</button></main>;
   const room = state.rooms.find((r) => r.id === place.roomId);
   const people = [...state.people.filter((person) => person.roomId === place.roomId && person.id !== state.me.id),
     { id: state.me.id, name: state.me.name, ...place }];
   const proximity = proximityVolumes(place, people);
-  return <main className="office">
+  return <main id="main" className="office">
     <header className="office-header"><div><a href="/">NODAL</a><h1>Shared Office</h1></div>
       <span className={connected ? "office-online" : "office-offline"}>{connected ? "เชื่อมต่อ · อัปเดตทุก 2 วินาที" : "การเชื่อมต่อขาดหาย"}</span>
       <span>{state.me.name}</span><button type="button" disabled={busy} onClick={() => void action(async () => {
