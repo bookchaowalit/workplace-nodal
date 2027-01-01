@@ -26,7 +26,7 @@ What is known to fall outside is under Known gaps.
 | O2 | A message is refused before its sender is present in a room, is kept after that, and is not shown to another team | `tests/domain/office.test.ts`: "persists chat, enforces room presence…" |
 | O3 | A message sent twice with the same request id is saved once | `tests/domain/office.test.ts`: "does not duplicate a retried message…" |
 | O4 | An owner and an invited member are in one room in two separate browser contexts; the member sees the owner move by keyboard and by click, and reads the owner's message | `tests/e2e/office.spec.ts` |
-| O5 | The page says that the connection is lost when the state request is cut off or answers 200 with an unreadable body, and recovers | `tests/e2e/office.spec.ts` |
+| O5 | The page says that the connection is lost when the state request is cut off or answers 200 with an unreadable body, and says that it is connected again afterwards | `tests/e2e/office.spec.ts` |
 
 ### Engineering signals (`tests/domain/persistence.test.ts`)
 
@@ -54,5 +54,5 @@ What is known to fall outside is under Known gaps.
 - `db:import-fixtures` runs its two imports one after the other: when the second fails, the first stays.
 - No test makes the member move inside a room or write, writes to the room that was just left, or answers the state request with a 5xx.
 - Audio and video calls: the LiveKit steps of `tests/e2e/office.spec.ts` run only when
-  someone starts the `media` job by hand, or `pnpm test:e2e:media` on their own machine.
+  `NODAL_TEST_MEDIA=1` is set. The `media` job, started by hand, and `pnpm test:e2e:media` set it; the normal CI run does not.
 - The success metrics in `PRODUCT.md` need real teams and have not been measured.
