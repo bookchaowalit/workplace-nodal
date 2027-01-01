@@ -22,10 +22,10 @@ What is known to fall outside is under Known gaps.
 
 | # | Case | Test |
 | --- | --- | --- |
-| O1 | Members see each other's place in a room until the presence expires | `tests/domain/office.test.ts`: "shares room positions across members…" |
+| O1 | A member sees the owner's place in a room until the presence expires | `tests/domain/office.test.ts`: "shares room positions across members…" |
 | O2 | A message is refused before its sender is present in a room, is kept after that, and is not shown to another team | `tests/domain/office.test.ts`: "persists chat, enforces room presence…" |
 | O3 | A message sent twice with the same request id is saved once | `tests/domain/office.test.ts`: "does not duplicate a retried message…" |
-| O4 | An owner and an invited member are in one room in two browsers; the member sees the owner move by keyboard and by click, and reads the owner's message | `tests/e2e/office.spec.ts` |
+| O4 | An owner and an invited member are in one room in two separate browser contexts; the member sees the owner move by keyboard and by click, and reads the owner's message | `tests/e2e/office.spec.ts` |
 | O5 | The page says that the connection is lost when the state request is cut off or answers 200 with an unreadable body, and recovers | `tests/e2e/office.spec.ts` |
 
 ### Engineering signals (`tests/domain/persistence.test.ts`)
@@ -52,6 +52,7 @@ What is known to fall outside is under Known gaps.
 - Fixture mode has no sign-in: a request of the same origin can simulate an approval. Nothing is kept and nothing is sent out.
 - An older payload with a new delivery id still adds an activity event and a sync record.
 - `db:import-fixtures` runs its two imports one after the other: when the second fails, the first stays.
-- No test makes the member move or write, moves a session to another room before writing, or answers the state request with a 5xx.
-- Audio and video calls: the LiveKit steps of `tests/e2e/office.spec.ts` run only when someone starts the `media` job by hand.
+- No test makes the member move inside a room or write, writes to the room that was just left, or answers the state request with a 5xx.
+- Audio and video calls: the LiveKit steps of `tests/e2e/office.spec.ts` run only when
+  someone starts the `media` job by hand, or `pnpm test:e2e:media` on their own machine.
 - The success metrics in `PRODUCT.md` need real teams and have not been measured.
