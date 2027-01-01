@@ -5,46 +5,53 @@ Written 2027-01-01 from the code and its tests. It adds no requirement: the prod
 
 ## Acceptance criteria
 
-Each line is proven by the test beside it; CI runs all of them (`pnpm test`, `pnpm test:e2e`).
+Each line describes the case that the named test runs, and no more. CI runs all of them (`pnpm test`, `pnpm test:e2e`).
+What is known to fall outside is under Known gaps.
 
-### Accounts and invitations
+### Accounts and invitations (`tests/domain/office.test.ts`)
 
-| # | The system must | Test |
+| # | Case | Test |
 | --- | --- | --- |
-| A1 | create the first owner only through an explicit bootstrap, and ask everyone after that for an invitation | `tests/domain/office.test.ts`: "creates the first owner only through explicit bootstrap…" |
-| A2 | never send a password hash to the client, and refuse a sign-in when a stored hash is malformed | `tests/domain/office.test.ts`: "validates passwords…", "fails closed when a stored password hash is malformed" |
-| A3 | store sessions as hashes, end them on expiry and on logout, and keep teams apart | `tests/domain/office.test.ts`: "issues hashed sessions, isolates tenants…" |
-| A4 | accept an invitation once, refuse an expired one or one of another team, and never make the guest an owner | `tests/domain/office.test.ts`: "consumes a one-use invite atomically…", "rejects expired and cross-tenant invitations" |
+| A1 | The first owner is created only when bootstrap is allowed; the next account needs an invitation | "creates the first owner only through explicit bootstrap…" |
+| A2 | Signing in returns no password hash | "validates passwords and returns no password hash…" |
+| A3 | A session ends on expiry and on logout, and does not open another team | "issues hashed sessions, isolates tenants…" |
+| A4 | An invitation works once and does not make its user an owner | "consumes a one-use invite atomically…" |
+| A5 | An expired invitation, or one of another team, is refused | "rejects expired and cross-tenant invitations" |
 
 ### Shared office
 
-| # | The system must | Test |
+| # | Case | Test |
 | --- | --- | --- |
-| O1 | show members in the same room to each other, and drop a presence that has expired | `tests/domain/office.test.ts`: "shares room positions across members…" |
-| O2 | keep messages, take them only from someone present in the room, and not show them to another team | `tests/domain/office.test.ts`: "persists chat, enforces room presence…" |
-| O3 | save a message once when the same request is sent again | `tests/domain/office.test.ts`: "does not duplicate a retried message…" |
-| O4 | let two people in two browsers join, move by keyboard and by click, and read each other's message | `tests/e2e/office.spec.ts` |
-| O5 | say that the connection is lost when the server fails or answers with something unreadable, and recover | `tests/e2e/office.spec.ts` |
+| O1 | Members see each other's place in a room until the presence expires | `tests/domain/office.test.ts`: "shares room positions across members…" |
+| O2 | A message is refused before its sender is present in a room, is kept after that, and is not shown to another team | `tests/domain/office.test.ts`: "persists chat, enforces room presence…" |
+| O3 | A message sent twice with the same request id is saved once | `tests/domain/office.test.ts`: "does not duplicate a retried message…" |
+| O4 | An owner and an invited member are in one room in two browsers; the member sees the owner move by keyboard and by click, and reads the owner's message | `tests/e2e/office.spec.ts` |
+| O5 | The page says that the connection is lost when the state request is cut off or answers 200 with an unreadable body, and recovers | `tests/e2e/office.spec.ts` |
 
-### Engineering signals and approval
+### Engineering signals (`tests/domain/persistence.test.ts`)
 
-| # | The system must | Test |
+| # | Case | Test |
 | --- | --- | --- |
-| E1 | let an owner approve a decision, and not a member, an agent or someone of another team | `tests/domain/office.test.ts`: "maps authenticated owners to human approval…"; `tests/domain/persistence.test.ts`: "fails closed for absent, cross-tenant, agent…" |
-| E2 | move a task only from `proposed` to `approved_for_sync`; `synced` cannot be reached | `tests/domain/persistence.test.ts`: "allows only proposed to approved_for_sync…" |
-| E3 | call no outside service during an import or an approval | `tests/domain/persistence.test.ts`: "has no provider network calls…" |
-| E4 | keep citations and audit evidence through an approval | `tests/domain/persistence.test.ts`: "preserves meeting citations, task states and audit evidence…" |
-| E5 | import the same entity once, and ignore an older payload | `tests/domain/persistence.test.ts`: "deduplicates concurrent deliveries…", "updates a source entity without duplication…" |
-| E6 | leave nothing half written when an import fails | `tests/domain/persistence.test.ts`: "rolls back invalid tenant references…", "rolls back database constraint failures…" |
+| E1 | The repository refuses an approval from nobody, from another team, from an agent and from a person without the right | "fails closed for absent, cross-tenant, agent…" |
+| E2 | The transition rule allows `proposed` to `approved_for_sync` with a human approval, and never `synced` | "allows only proposed to approved_for_sync…" |
+| E3 | After an approval the decision keeps its citations, and the approval is in the audit record | "preserves meeting citations, task states and audit evidence…" |
+| E4 | The same delivery sent at the same time is counted once | "deduplicates concurrent deliveries…" |
+| E5 | An older payload does not replace the newer state of a work item | "updates a source entity without duplication…" |
+| E6 | A failed store transaction leaves none of its writes behind | "rolls back invalid tenant references…", "rolls back database constraint failures…" |
 
-### Error reports
+### Error reports (`tests/observability/sentry.test.ts`)
 
-| # | The system must | Test |
+| # | Case | Test |
 | --- | --- | --- |
-| R1 | send nothing when `SENTRY_DSN` is not set | `tests/observability/sentry.test.ts`: "stays disabled when SENTRY_DSN is unset or blank" |
-| R2 | leave requests, cookies, users, messages and query values out of a report | `tests/observability/sentry.test.ts`: "never leaks request, cookies, user…", "drops Drizzle query parameters…" |
+| R1 | The options turn reporting off when `SENTRY_DSN` is unset or blank | "stays disabled when SENTRY_DSN is unset or blank" |
+| R2 | Query parameters are dropped from exception messages | "drops Drizzle query parameters…" |
 
-## Not covered by CI
+## Known gaps
 
-Audio and video calls: the LiveKit steps of `tests/e2e/office.spec.ts` run only when someone starts the `media` job by hand.
-The success metrics in `PRODUCT.md` need real teams and have not been measured.
+- A message sent without a request id is saved again when it is sent again.
+- Fixture mode has no sign-in: a request of the same origin can simulate an approval. Nothing is kept and nothing is sent out.
+- An older payload with a new delivery id still adds an activity event and a sync record.
+- `db:import-fixtures` runs its two imports one after the other: when the second fails, the first stays.
+- No test makes the member move or write, moves a session to another room before writing, or answers the state request with a 5xx.
+- Audio and video calls: the LiveKit steps of `tests/e2e/office.spec.ts` run only when someone starts the `media` job by hand.
+- The success metrics in `PRODUCT.md` need real teams and have not been measured.
