@@ -7,7 +7,7 @@ settings:
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
   vite@>=7.0.0 <7.3.8: 7.3.8
-  '@sentry/bundler-plugins>glob': ^15.0.14
+  '@sentry/bundler-plugins>glob': 15.0.14
 
 importers:
 
@@ -1543,8 +1543,8 @@ packages:
   get-tsconfig@4.14.3:
     resolution: {integrity: sha512-++QEw4DIY7WGoukz+/+A/8dGYPT9l9yIadnmSgZ8Rjr3YVSVDipQSO9CdnJo9ePqFqUUqh+wk9uIaoiAwsiPkA==}
 
-  glob@15.0.21:
-    resolution: {integrity: sha512-UMX6Kc86y1UWPutrMn4XqfqDsCQMwvZN58FhO9SKYQ4F4Ygj/u6E66XkbGSc2Fgkk8ePiGGqcxHSUhA8GBJceQ==}
+  glob@15.0.14:
+    resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
     engines: {node: 20 || >=22}
 
   is-reference@1.2.1:
@@ -2610,7 +2610,7 @@ snapshots:
     dependencies:
       '@sentry/core': 11.12.0
       dotenv: 17.4.2
-      glob: 15.0.21
+      glob: 15.0.14
       magic-string: 0.30.21
       oxc-parser: 0.152.0
       sentry: 0.49.0
@@ -2921,7 +2921,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  glob@15.0.21:
+  glob@15.0.14:
     dependencies:
       minimatch: 11.0.33
       path-scurry: 4.1.8

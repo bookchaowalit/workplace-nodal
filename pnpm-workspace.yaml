@@ -12,5 +12,6 @@ overrides:
   # vitest -> vite below 7.3.8 has published dev-server advisories (OSV gate).
   "vite@>=7.0.0 <7.3.8": 7.3.8
   # @sentry/bundler-plugins asks for glob 14, whose last two advisories are fixed only in 15.0.14 (OSV gate).
-  # It calls glob(), escape() and Ignore, which 15 keeps. Remove when Sentry moves to glob 15.
-  "@sentry/bundler-plugins>glob": ^15.0.14
+  # Exactly 15.0.14: in 15.0.21 Ignore.ignored() calls isDirectory(), which breaks Sentry's upload filter.
+  # Remove when Sentry moves to glob 15.
+  "@sentry/bundler-plugins>glob": 15.0.14
